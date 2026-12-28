@@ -1,0 +1,131 @@
+﻿@model IEnumerable<FoodBridge.Models.FoodItem>
+@{
+    ViewData["Title"] = "Listings";
+}
+
+<div class="container mt-4">
+    <h2>Listings</h2>
+
+    <!-- Filter form -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select name="categoryId" id="categoryDropdown" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in ViewBag.Categories)
+                {
+                    <option value="@cat.CategoryId" selected="@(ViewBag.SelectedCategoryId == cat.CategoryId)">
+                        @cat.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Item Type</label>
+            <select name="itemTypeId" id="itemTypeDropdown" class="form-select">
+                <option value="">All Types</option>
+                @foreach (var type in ViewBag.ItemTypes)
+                {
+                    <option value="@type.ItemTypeId" selected="@(ViewBag.SelectedItemTypeId == type.ItemTypeId)">
+                        @type.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Suburb</label>
+            <select name="suburbId" class="form-select">
+                <option value="">All Suburbs</option>
+                @foreach (var sub in ViewBag.Suburbs)
+                {
+                    <option value="@sub.SuburbId" selected="@(ViewBag.SelectedSuburbId == sub.SuburbId)">
+                        @sub.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Search</button>
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+
+    <!-- Items -->
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                    {
+                        // Detect Base64 (Base64 strings are long)
+                        bool isBase64 = item.ImagePath.Length > 200;
+
+                        if (isBase64)
+                        {
+                            <img src="data:image/jpeg;base64,@item.ImagePath"
+                                 alt="@item.ItemName"
+                                 class="card-img-top"
+                                 style="height: 200px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <img src="@item.ImagePath"
+                                 alt="@item.ItemName"
+                                 class="card-img-top"
+                                 style="height: 200px; object-fit: cover;" />
+                        }
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height:180px;">
+                            No Image
+                        </div>
+                    }
+
+                    <div class="card-body">
+                        <span class="badge @(item.Status == "Available" ? "bg-success" : "bg-secondary")">
+                            @item.Status
+                        </span>
+                        <h5 class="card-title mt-2">@item.ItemName</h5>
+                        <p class="card-text small">
+                            @item.Suburb?.Name · Qty @item.Quantity · @item.Storage?.Name<br />
+                            Best before @item.BestBefore.ToString("dd/MM/yyyy")
+                        </p>
+                        <p class="card-text">@item.ItemNotes</p>
+                        <p class="text-muted small">
+                            Posted by @item.PostedByUser?.FirstName @item.PostedByUser?.LastName
+                        </p>
+
+                        @if (item.Status == "Available")
+                        {
+                            <a asp-controller="Claim" asp-action="Index" asp-route-id="@item.FoodItemId"
+                               class="btn btn-warning">
+                                Claim
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#categoryDropdown").change(function () {
+            var categoryId = $(this).val();
+            $("#itemTypeDropdown").empty();
+            $("#itemTypeDropdown").append('<option value="">All Types</option>');
+            if (categoryId) {
+                $.getJSON("/Listings/GetItemTypes?categoryId=" + categoryId, function (data) {
+                    $.each(data, function (i, item) {
+                        $("#itemTypeDropdown").append(
+                            '<option value="' + item.itemTypeId + '">' + item.name + '</option>'
+                        );
+                    });
+                });
+            }
+        });
+    </script>
+}

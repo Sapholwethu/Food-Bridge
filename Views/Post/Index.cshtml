@@ -1,0 +1,145 @@
+﻿@{
+    ViewData["Title"] = "Post Surplus";
+}
+
+<div class="container mt-4">
+    <h2>Post Surplus</h2>
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+        <div class="row">
+            <!--User Details-->
+            <div class="col-md-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5>Your Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <select name="PostedByUserId" id="userDropdown" class="form-select" required>
+                                <option value="">Select user</option>
+                                @foreach (var user in ViewBag.Users)
+                                {
+                                    <option value="@user.UserId">@user.FirstName @user.LastName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" id="phoneNumber" class="form-control" readonly />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!--Item Details-->
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5>Item Details</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Item Name</label>
+                                <input type="text" name="ItemName" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" name="Quantity" class="form-control" required min="1" />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Category</label>
+                                <select name="CategoryId" id="categoryDropdown" class="form-select" required>
+                                    <option value="">Select category</option>
+                                    @foreach (var cat in ViewBag.Categories)
+                                    {
+                                        <option value="@cat.CategoryId">@cat.Name</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Item Type</label>
+                                <select name="ItemTypeId" id="itemTypeDropdown" class="form-select" required>
+                                    <option value="">Select type</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Suburb</label>
+                                <select name="SuburbId" class="form-select" required>
+                                    <option value="">Select suburb</option>
+                                    @foreach (var sub in ViewBag.Suburbs)
+                                    {
+                                        <option value="@sub.SuburbId">@sub.Name</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Best-before date</label>
+                                <input type="date" name="BestBefore" class="form-control" required />
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Storage</label><br />
+                                @foreach (var s in ViewBag.Storages)
+                                {
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="StorageId" value="@s.StorageId" required />
+                                        <label class="form-check-label">@s.Name</label>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Item Notes</label>
+                                <textarea name="ItemNotes" class="form-control" rows="3"></textarea>
+                            </div>
+
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Upload Image</label>
+                                <input type="file" name="imageFile" class="form-control" accept="image/*" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-lg">Post</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        //phone numbers
+        $("#userDropdown").change(function () {
+            var userId = $(this).val();
+            if (userId) {
+                $.getJSON("/Post/GetPhoneNumber?userId=" + userId, function (data) {
+                    $("#phoneNumber").val(data.phone);
+                });
+            } else {
+                $("#phoneNumber").val("");
+            }
+        });
+
+        //item types
+        $("#categoryDropdown").change(function () {
+            var categoryId = $(this).val();
+            $("#itemTypeDropdown").empty();
+            $("#itemTypeDropdown").append('<option value="">Select type</option>');
+
+            if (categoryId) {
+                $.getJSON("/Post/GetItemTypes?categoryId=" + categoryId, function (data) {
+                    $.each(data, function (i, item) {
+                        $("#itemTypeDropdown").append('<option value="' + item.itemTypeId + '">' + item.name + '</option>');
+                    });
+                });
+            }
+        });
+    </script>
+}

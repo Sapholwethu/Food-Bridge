@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Fund a Meal";
+    decimal total = ViewBag.TotalRaised;
+    decimal goal = ViewBag.Goal;
+    int percent = ViewBag.Percentage;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-7">
+            <h1>Fund a meal!</h1>
+            <p class="lead">And help us reach our goal!</p>
+
+            <h5 class="mt-4">Why donate?</h5>
+            <p>
+                Your donation helps transport surplus food and support community kitchens.
+            </p>
+
+            <h4 class="mt-4">
+                R @total.ToString("N0") raised towards our cause!
+            </h4>
+
+            <!--Amount/Goal bar-->
+            <div class="progress" style="height: 30px;">
+                <div class="progress-bar @(percent >= 100 ? "bg-success" : "bg-warning")"
+                     role="progressbar"
+                     style="width: @percent%;"
+                     aria-valuenow="@percent"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    @percent%
+                </div>
+            </div>
+            <p class="text-end">Goal: R @goal.ToString("N0")</p>
+
+            @if (percent >= 100)
+            {
+                <div class="alert alert-success mt-3">
+                    <h4>Thank You! Goal Reached!</h4>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Make a Donation</h5>
+
+                    <form asp-action="Donate" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <select name="userId" id="userDropdown" class="form-select" required>
+                                <option value="">Select user</option>
+                                @foreach (var user in ViewBag.Users)
+                                {
+                                    <option value="@user.UserId">@user.FirstName @user.LastName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" id="phoneNumber" class="form-control" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Donation Amount (R)</label>
+                            <input type="number" name="amount" class="form-control" min="1" step="0.01" required />
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Donate</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $("#userDropdown").change(function () {
+            var userId = $(this).val();
+            if (userId) {
+                $.getJSON("/Fund/GetPhoneNumber?userId=" + userId, function (data) {
+                    $("#phoneNumber").val(data.phone);
+                });
+            } else {
+                $("#phoneNumber").val("");
+            }
+        });
+    </script>
+}

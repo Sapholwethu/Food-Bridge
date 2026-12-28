@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-4">
+    <div class="row">
+
+        <!--Meals Shared-->
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4>Meals Shared</h4>
+                    <h1 class="display-4 text-success">@ViewBag.MealsShared</h1>
+                    <hr />
+                    <h6>Recent Claims</h6>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var item in ViewBag.ClaimedList)
+                        {
+                            <li class="list-group-item">
+                                @item.UserName claimed @item.ItemName
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!--Right side-->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body text-center p-4">
+
+                    <h1 class="display-5 fw-bold">Rescue food, feed community.</h1>
+
+                    <p class="lead mt-3">
+                        FoodBridge helps move surplus food to people who need it.
+                    </p>
+
+                    <!--Hero Image-->
+                    <div class="my-4">
+                        <img src="~/Images/hero.jpg"
+                             alt="FoodBridge Hero"
+                             class="img-fluid rounded shadow-sm"
+                             style="max-height: 320px; width: 100%; object-fit: contain;" />
+                    </div>
+
+                    <a asp-controller="Listings" asp-action="Index" class="btn btn-warning btn-lg mt-2">
+                        View Listings
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
